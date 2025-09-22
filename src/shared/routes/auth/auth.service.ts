@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { HttpException, UnauthorizedException, UnprocessableEntityException } from '@nestjs/common/exceptions'
 import { HashingService } from 'src/shared/services/hashing.service'
-import { RolesService } from './roles.service'
 import { isNotFoundPrismaError, isUniqueConstraintPrismaError } from 'src/shared/helpers'
 import { AuthRepository } from './auth.repo'
 import { ForgotPasswordBodyType, SendOTPBodyType } from './auth.model'
@@ -17,12 +16,13 @@ import { AccessTokenPayloadCreate } from 'src/shared/types/jwt.type'
 import { LoginBodyDTO } from './auth.dto'
 import { RefreshTokenBodyType } from './auth.model'
 import { EmailAlreadyExistsException, EmailNotFoundException, InvalidOTPException , OTPExpiredException  } from './auth.error';
+import { SharedRoleRepository } from 'src/shared/repositories/share-role.repo'
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly hashingService: HashingService,
-    private readonly rolesService: RolesService,
+    private readonly rolesService: SharedRoleRepository,
     private readonly authRepository: AuthRepository,
     private readonly sharedUserRepository: SharedUserRepository,
     private readonly emailService: EmailService,
@@ -94,6 +94,7 @@ export class AuthService {
     // 1. Kiểm tra email đã tồn tại trong database chưa
     const user = await this.sharedUserRepository.findUnique({
       email: body.email,
+      deletedAt: null,
     })
     if (body.type === TypeOfVerificationCode.REGISTER && user)  {
       throw EmailAlreadyExistsException
@@ -128,6 +129,7 @@ export class AuthService {
   async login(body: LoginBodyDTO & { userAgent: string; ip: string }) {
     const user = await this.authRepository.findUniqueUserIncludeRole({
       email: body.email,
+      deletedAt: null,
     })
     if (!user) {
       throw new UnprocessableEntityException([
@@ -242,6 +244,7 @@ export class AuthService {
     // 1. Kiểm tra email đã tồn tại trong database chưa
     const user = await this.sharedUserRepository.findUnique({
       email,
+      deletedAt: null,
     })
     if (!user) {
       throw EmailNotFoundException
@@ -255,10 +258,11 @@ export class AuthService {
     //3. Cập nhật lại mật khẩu mới và xóa đi OTP
     const hashedPassword = await this.hashingService.hash(newPassword)
     await Promise.all([
-      this.authRepository.updateUser(
-        { id: user.id },
+      this.sharedUserRepository.update(
+        { id: user.id, deletedAt: null },
         {
           password: hashedPassword,
+          updatedById: user.id,
         },
       ),
       this.authRepository.deleteVerificationCode({

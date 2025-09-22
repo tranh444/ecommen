@@ -4,10 +4,10 @@ import { GoogleAuthStateType } from 'src/shared/routes/auth/auth.model'
 import { OAuth2Client } from 'google-auth-library'
 import { AuthRepository } from 'src/shared/routes/auth/auth.repo'
 import { AuthService } from 'src/shared/routes/auth/auth.service'
-import { RolesService } from 'src/shared/routes/auth/roles.service'
 import { HashingService } from 'src/shared/services/hashing.service'
 import envConfig from 'src/shared/config'
 import { v4 as uuidv4 } from 'uuid'
+import { SharedRoleRepository } from 'src/shared/repositories/share-role.repo'
 
 @Injectable()
 export class GoogleService {
@@ -15,7 +15,7 @@ export class GoogleService {
   constructor(
     private readonly authRepository: AuthRepository,
     private readonly authService: AuthService,
-    private readonly rolesService: RolesService,
+    private readonly sharedRoleRepository: SharedRoleRepository,
     private readonly hashingService: HashingService,
   ) {
     this.oauth2Client = new google.auth.OAuth2(
@@ -75,7 +75,7 @@ export class GoogleService {
       })
       // Nếu không có user tức là người mới, vậy nên sẽ tiến hành đăng ký
       if (!user) {
-        const clientRoleId = await this.rolesService.getClientRoleId()
+        const clientRoleId = await this.sharedRoleRepository.getClientRoleId()
         const randomPassword = uuidv4()
         const hashedPassword = await this.hashingService.hash(randomPassword)
         user = await this.authRepository.createUserInclueRole({

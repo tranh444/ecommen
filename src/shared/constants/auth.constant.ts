@@ -19,6 +19,8 @@ export const UserStatus = {
   BLOCKED: 'BLOCKED',
 } as const
 
+export const REQUEST_ROLE_PERMISSIONS = 'role_permissions'
+
 export const  TypeOfVerificationCode = {
   REGISTER: 'REGISTER',
   FORGOT_PASSWORD: 'FORGOT_PASSWORD',

@@ -119,7 +119,7 @@ export type ForgotPasswordBodyType = z.infer<typeof ForgotPasswordBodySchema>
 
 export type RefreshTokenType = z.infer<typeof RefreshTokenSchema>
 
-export type RoleType = z.infer<typeof RoleSchema>
+
 export type DeviceType = z.infer<typeof DeviceSchema>
 export const LogoutBodySchema = RefreshTokenBodySchema
 export type LogoutBodyType = RefreshTokenBodyType

@@ -9,8 +9,9 @@ import { APP_GUARD } from '@nestjs/core'
 import { AuthenticationGuard } from 'src/shared/guards/authentication.guard'
 import { SharedUserRepository } from './repositories/share-user.repo'
 import { EmailService } from './services/email.service'
+import { SharedRoleRepository } from './repositories/share-role.repo'
 
-const sharedServices = [PrismaService, HashingService, TokenService, SharedUserRepository,EmailService]
+const sharedServices = [PrismaService, HashingService, TokenService, SharedUserRepository,EmailService,SharedRoleRepository]
 
 @Global()
 @Module({

@@ -11,9 +11,11 @@ import { HttpExceptionFilter } from './shared/Filters/http-exception.filter'
 import { LanguageModule } from './shared/routes/language/language.module'
 import { PermissionModule } from './shared/routes/permission/permission.module'
 import { RoleModule } from './shared/routes/role/role.module'
+import { ProfileModule } from './shared/routes/profile/profile.module'
+import { UserModule } from './shared/routes/user/user.module'
 
 @Module({
-  imports: [SharedModule, AuthModule, LanguageModule, PermissionModule, RoleModule],
+  imports: [SharedModule, AuthModule, LanguageModule, PermissionModule, RoleModule, ProfileModule, UserModule],
   controllers: [AppController],
   providers: [
     AppService,
